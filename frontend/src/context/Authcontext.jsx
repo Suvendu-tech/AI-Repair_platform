@@ -1,24 +1,25 @@
-import React, { createContext, useState, useEffect } from "react";
+import React, { createContext, useContext, useState } from "react";
 
-export const AuthContext = createContext();
+/* ✅ Create Context */
+const AuthContext = createContext();
 
-export const AuthProvider = ({ children }) => {
+/* ✅ Auth Provider */
+export function AuthProvider({ children }) {
+  const [user, setUser] = useState(
+    JSON.parse(localStorage.getItem("user")) || null
+  );
 
-  const [user, setUser] = useState(null);
-
-  useEffect(() => {
-    const savedUser = localStorage.getItem("user");
-    if (savedUser) setUser(JSON.parse(savedUser));
-  }, []);
-
+  /* ✅ Login Function */
   const login = (userData, token) => {
     localStorage.setItem("user", JSON.stringify(userData));
     localStorage.setItem("token", token);
     setUser(userData);
   };
 
+  /* ✅ Logout Function */
   const logout = () => {
-    localStorage.clear();
+    localStorage.removeItem("user");
+    localStorage.removeItem("token");
     setUser(null);
   };
 
@@ -27,4 +28,9 @@ export const AuthProvider = ({ children }) => {
       {children}
     </AuthContext.Provider>
   );
-};
+}
+
+/* ✅ Correct useAuth Hook */
+export function useAuth() {
+  return useContext(AuthContext);
+}
