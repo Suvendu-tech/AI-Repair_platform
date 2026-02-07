@@ -1,21 +1,33 @@
 import React from "react";
 import { useLocation } from "react-router-dom";
 
-function DiagnosisResult() {
+export default function DiagnosisResult() {
   const location = useLocation();
-  const job = location.state;
+  const job = location.state?.job;
+
+  if (!job) {
+    return (
+      <div className="min-h-screen flex justify-center items-center">
+        <h2>No result found. Please upload again.</h2>
+      </div>
+    );
+  }
 
   return (
-    <div>
-      <h2>Diagnosis Result</h2>
+    <div className="min-h-screen flex justify-center items-center">
+      <div className="bg-white shadow p-6 rounded">
+        <h2 className="text-xl mb-4">Diagnosis Result</h2>
 
-      <p><b>Issue:</b> {job.aiResult.issue}</p>
-      <p><b>Severity:</b> {job.aiResult.severity}</p>
-      <p>
-        <b>Cost:</b> ₹{job.aiResult.priceRange[0]} - ₹{job.aiResult.priceRange[1]}
-      </p>
+        <p><b>Device Type:</b> {job.deviceType}</p>
+        <p><b>Image:</b></p>
+        <img
+          src={`http://localhost:5000${job.imageUrl}`}
+          alt="device"
+          className="w-40 mb-3"
+        />
+
+        <p><b>Status:</b> Uploaded Successfully</p>
+      </div>
     </div>
   );
 }
-
-export default DiagnosisResult;

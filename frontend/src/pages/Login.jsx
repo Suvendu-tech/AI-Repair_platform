@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-
 import API from "../api/api";
 import { useAuth } from "../context/AuthContext";
 
@@ -22,44 +21,39 @@ export default function Login() {
       });
 
       login(res.data.user, res.data.token);
-
       navigate("/upload");
-    } catch (err) {
-      setError("❌ Login Failed. Check email/password.");
+    } catch {
+      setError("Login failed. Check email/password.");
     }
   };
 
   return (
-    <div className="min-h-screen flex justify-center items-center bg-gray-100">
-      <div className="bg-white shadow-lg p-6 rounded-xl w-full max-w-md">
-        <h2 className="text-2xl font-bold mb-4 text-center">Login</h2>
+    <div className="min-h-screen flex justify-center items-center">
+      <form onSubmit={handleSubmit} className="bg-white p-6 shadow rounded w-96">
+        <h2 className="text-xl mb-4">Login</h2>
 
-        {error && <p className="text-red-500 text-sm text-center">{error}</p>}
+        {error && <p className="text-red-500">{error}</p>}
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <input
-            type="email"
-            placeholder="Enter Email"
-            className="w-full border p-2 rounded"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-          />
+        <input
+          type="email"
+          placeholder="Email"
+          className="border p-2 w-full mb-3"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+        />
 
-          <input
-            type="password"
-            placeholder="Enter Password"
-            className="w-full border p-2 rounded"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-          />
+        <input
+          type="password"
+          placeholder="Password"
+          className="border p-2 w-full mb-3"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
 
-          <button className="w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700">
-            Login
-          </button>
-        </form>
-      </div>
+        <button className="bg-blue-600 text-white w-full p-2">
+          Login
+        </button>
+      </form>
     </div>
   );
 }

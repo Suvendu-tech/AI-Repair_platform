@@ -1,12 +1,10 @@
-const express = require("express");
+const express = require('express');
 const router = express.Router();
 
-const { protect } = require("../middleware/authMiddleware");
-const upload = require("../middleware/uploadMiddleware");
+const { protect } = require('../middleware/authMiddleware');
+const upload = require('../middleware/uploadMiddleware');
+const { createJob } = require('../controllers/jobController');
 
-const { createJob } = require("../controllers/jobController");
-
-// ✅ Create Job Route
-router.post("/", protect, upload.single("image"), createJob);
+router.post('/', protect, upload.single('image'), createJob);
 
 module.exports = router;

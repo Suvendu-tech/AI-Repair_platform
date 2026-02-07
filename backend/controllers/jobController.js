@@ -18,38 +18,34 @@ const createJob = async (req, res) => {
 
     const imagePath = req.file.path;
 
-    // Prepare form-data to send to AI service
     const form = new FormData();
     form.append('file', fs.createReadStream(path.resolve(imagePath)));
     form.append('deviceType', deviceType);
 
-    // Call AI service
     const aiResponse = await axios.post(
       process.env.AI_SERVICE_URL,
       form,
-      {
-        headers: form.getHeaders(),
-      }
+      { headers: form.getHeaders() }
     );
 
     const { issue, severity, priceRange } = aiResponse.data;
 
-    // Create Job in DB
-    const job = await Job.create({
+    const newJob = await Job.create({
       user: req.user.id,
       deviceType,
-      imageUrl: '/uploads/${path.basename(imagePath)}',
+      imageUrl: `/uploads/${path.basename(imagePath)}`,
       aiResult: { issue, severity, priceRange },
       status: 'pending',
     });
 
     return res.status(201).json({
       message: 'Job created successfully',
-      job,
+      job: newJob,
     });
+
   } catch (error) {
     console.error('Error creating job:', error.message);
-    return res.status(500).json({ message: 'Server error in job creation' });
+    res.status(500).json({ message: 'Server error in job creation' });
   }
 };
 
@@ -58,12 +54,8 @@ const getUserJobs = async (req, res) => {
     const jobs = await Job.find({ user: req.user.id }).sort({ createdAt: -1 });
     res.json(jobs);
   } catch (error) {
-    console.error('Error fetching user jobs:', error.message);
     res.status(500).json({ message: 'Server error' });
   }
 };
 
-module.exports = {
-  createJob,
-  getUserJobs,
-};
+module.exports = { createJob, getUserJobs };
