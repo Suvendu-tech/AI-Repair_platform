@@ -1,7 +1,9 @@
 from fastapi import FastAPI, File, UploadFile, Form
 from fastapi.middleware.cors import CORSMiddleware
+from tensorflow.keras.models import load_model
 from PIL import Image
 from io import BytesIO
+import numpy as np
 
 app = FastAPI()
 
@@ -14,34 +16,70 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# ✅ Load trained fan AI model
+model = load_model("fan_repair_model.h5")
+print("Fan AI model loaded successfully!")
+
+# Classes (must match training dataset folders)
+classes = [
+    "blade_damage",
+    "dust_blockage",
+    "motor_burn",
+    "normal_fan",
+    "wire_damage"
+]
+
+
 @app.get("/")
 def root():
     return {"message": "AI service running ✅"}
+
 
 @app.post("/analyze")
 async def analyze_image(
     file: UploadFile = File(...),
     deviceType: str = Form(...)
 ):
-    # Read image file
-    image_bytes = await file.read()
-    image = Image.open(BytesIO(image_bytes))
 
-    # Mock AI issue detection
-    issues = {
-        "fan": ("Motor issue", "medium", [300, 700]),
-        "mobile": ("Screen damage", "major", [1500, 5000]),
-        "mixer": ("Coil burn", "major", [1000, 2500]),
+    # Only fan supported currently
+    if deviceType.lower() != "fan":
+        return {"error": "Currently only FAN detection supported"}
+
+    # Read uploaded image
+    image_bytes = await file.read()
+    image = Image.open(BytesIO(image_bytes)).convert("RGB")
+    image = image.resize((224, 224))
+
+    # Prepare image for AI model
+    img_array = np.array(image) / 255.0
+    img_array = np.expand_dims(img_array, axis=0)
+
+    # Predict fault
+    prediction = model.predict(img_array)
+    class_index = np.argmax(prediction)
+    issue = classes[class_index]
+
+    # Severity mapping
+    severity_map = {
+        "normal_fan": "none",
+        "dust_blockage": "minor",
+        "blade_damage": "medium",
+        "wire_damage": "medium",
+        "motor_burn": "major"
     }
 
-    issue, severity, priceRange = issues.get(
-        deviceType.lower(),
-        ("Unknown issue", "medium", [500, 1500])
-    )
+    # Estimated repair price
+    price_map = {
+        "normal_fan": [0, 0],
+        "dust_blockage": [100, 300],
+        "blade_damage": [200, 600],
+        "wire_damage": [300, 800],
+        "motor_burn": [800, 2000]
+    }
 
     return {
-        "deviceType": deviceType,
+        "deviceType": "fan",
         "issue": issue,
-        "severity": severity,
-        "priceRange": priceRange,
+        "severity": severity_map[issue],
+        "priceRange": price_map[issue]
     }

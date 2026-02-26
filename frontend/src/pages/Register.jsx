@@ -33,8 +33,8 @@ const Register = () => {
   };
 
   return (
-    <div className="min-h-screen flex justify-center items-center">
-      <form onSubmit={handleSubmit} className="bg-white p-6 shadow rounded w-96">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-100 to-gray-200">
+      <form onSubmit={handleSubmit} className="bg-white p-8 rounded-xl shadow-xl w-full max-w-md">
         <h2 className="text-xl mb-4">Register</h2>
 
         {error && <p className="text-red-500">{error}</p>}

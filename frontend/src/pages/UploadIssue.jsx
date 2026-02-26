@@ -38,8 +38,9 @@ const UploadIssue = () => {
   };
 
   return (
-    <div className="min-h-screen flex justify-center items-center bg-gray-100">
-      <div className="w-full max-w-md bg-white shadow-lg p-6 rounded-xl">
+    <div className="min-h-screen bg-gray-100 flex justify-center items-center">
+
+      <div className="bg-white shadow-xl rounded-xl p-8 w-full max-w-lg">
         <h2 className="text-2xl font-bold text-center mb-4">
           Upload Device Issue
         </h2>
